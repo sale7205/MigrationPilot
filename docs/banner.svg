@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="220" viewBox="0 0 1120 220">
+<title>MigrationPilot — Python API migration previews</title>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#273d53"/></pattern></defs>
+<rect width="1120" height="220" rx="16" fill="#0b1624"/>
+<rect x="570" width="540" height="220" fill="url(#grid)"/>
+<g font-family="system-ui,sans-serif"><text x="48" y="106" fill="#f4f8ff" font-size="65" font-weight="750" letter-spacing="-3">Migration<tspan fill="#c8a3ff">Pilot</tspan></text>
+<text x="52" y="154" font-size="24" fill="#bdcfe3">Python API migration previews</text></g>
+<rect x="690" y="31" width="372" height="158" rx="14" fill="#112236" stroke="#334861"/>
+<circle cx="722" cy="67" r="4" fill="#bed0e1"/><text xml:space="preserve" x="748" y="74" font-size="22" font-family="monospace" fill="#bed0e1">-  call(delay=7)</text>
+<circle cx="722" cy="110" r="4" fill="#bed0e1"/><text xml:space="preserve" x="748" y="117" font-size="22" font-family="monospace" fill="#bed0e1">+  call(timeout=7)</text>
+<circle cx="722" cy="153" r="4" fill="#c8a3ff"/><text xml:space="preserve" x="748" y="160" font-size="22" font-family="monospace" fill="#c8a3ff">   exit 1  -&gt;  0</text>
+</svg>

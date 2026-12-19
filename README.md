@@ -1,20 +1,45 @@
-# MigrationPilot
+![MigrationPilot — Python API migration previews](docs/banner.svg)
 
-**Compare Python APIs and preview keyword argument migrations.**
+[![Checks](https://github.com/sale7205/MigrationPilot/actions/workflows/test.yml/badge.svg)](https://github.com/sale7205/MigrationPilot/actions/workflows/test.yml)
+![Python](https://img.shields.io/badge/Python-3.12--3.14-376998)
+[![MCP](https://img.shields.io/badge/MCP-stdio-246b64)](#codex-and-mcp)
+[![MIT](https://img.shields.io/badge/license-MIT-56647a)](LICENSE)
 
-[Quickstart](#quickstart) · [Measured results](benchmark.json) · [Skill](plugin/skills/migration-pilot/SKILL.md) · [Source](plugin/engine.py) · [MIT](LICENSE)
+Compare Python function signatures and preview a targeted keyword rename. MigrationPilot uses Python’s syntax tree to locate calls and edits only the selected keyword in the source.
+
+[Quickstart](#quickstart) · [Benchmark](#benchmark) · [CLI](#cli) · [Codex and MCP](#codex-and-mcp) · [Source](plugin/engine.py)
 
 ## Quickstart
 
-From this folder on macOS or Linux, run the bundled example.
+Run the self-contained example on macOS or Linux with Git and either uv or Python 3 with pip and venv.
 
 ```sh
+git clone https://github.com/sale7205/MigrationPilot.git
+cd MigrationPilot
 ./run benchmark
 ```
 
-A client using the removed delay keyword failed against the updated API. The rewritten client ran successfully with timeout and retained the comment. The [fixture](plugin/checks.py) uses synthetic inputs. These checks exercise deterministic logic. They do not measure live model quality.
+The first run downloads locked dependencies and sets up a local environment. The launcher installs uv locally if needed. The CLI works without a model or API key.
 
-## Use your own data
+## Benchmark
+
+### Can a keyword change leave comments intact?
+
+The fixture changes the parameter of `api.call` from `delay` to `timeout`. The client imports the module as `a`. The approved rename produces this diff.
+
+```diff
+ import api as a
+-assert a.call(delay=7)==7  # delay= stays here
++assert a.call(timeout=7)==7  # delay= stays here
+```
+
+Running the original client against the changed module exits with code **1**. The migrated client exits with **0**. The comment is unchanged. Confirm that the new parameter has compatible meaning and units before choosing a mapping.
+
+[Raw JSON](benchmark.json) · [Reproduce the fixture](plugin/checks.py)
+
+The benchmark uses synthetic inputs to test deterministic behavior. It does not measure model accuracy.
+
+## CLI
 
 ```sh
 ./run diff old_api.py new_api.py
@@ -23,26 +48,44 @@ A client using the removed delay keyword failed against the updated API. The rew
 
 Supports top-level functions and direct calls through module imports. Does not install upgrades or infer semantic equivalence. Dynamic imports, scope shadowing and indirect calls require review. Conflicting keywords and unpacked arguments block output. The optional new file must not exist.
 
-## Codex skill and MCP server
+## Codex and MCP
+
+From the repository root, install the [Codex skill](plugin/skills/migration-pilot/SKILL.md) and its local MCP server together.
 
 ```sh
 codex plugin marketplace add "$PWD"
 codex plugin add migration-pilot@migration-pilot-tools
 ```
 
-Start a new session and ask the agent to use `$migration-pilot`. For another MCP client use the absolute path to `run` as the command and `["serve"]` as arguments. The MCP interface accepts structured data. File handling and local execution belong to the CLI. Your host model supplies the reasoning.
+In a new session, try this prompt.
 
-Use compare_api with old and new Python module text. Use migrate with source, qualified function name and explicitly approved old and new keyword names.
+> Use `$migration-pilot` to compare these API versions, preview the approved keyword change and flag any calls that require manual review.
 
-Compare signatures first. Confirm meaning and units from documentation or tests before selecting a mapping. Review the generated diff, blocked calls and aliases. Keep the original file and run the consumer tests against the target version. Report any calls that need manual review.
+Use `compare_api` with old and new Python module text. Use `migrate` with source, qualified function name and explicitly approved old and new keyword names.
+
+Other MCP clients can start the server over stdio with this configuration. Replace the path with the absolute location of your checkout.
+
+```json
+{
+  "mcpServers": {
+    "migration-pilot": {
+      "command": "/absolute/path/to/MigrationPilot/run",
+      "args": [
+        "serve"
+      ]
+    }
+  }
+}
+```
+
+The MCP tools process structured inputs. Use the CLI for local files and the host model for interpretation.
 
 ## Development
 
-Use Python 3 with venv and pip or an existing uv installation. On first launch the script installs uv locally if needed. uv resolves a compatible Python runtime and installs the locked packages. Initial setup needs network access. No model key is required for the CLI.
-
 ```sh
 ./run test
-./run benchmark
+./run benchmark > result.json
+diff -u benchmark.json result.json
 ```
 
-The tests exercise the benchmark, edge cases and a real client connected to the server over stdio. CI runs the suite on Linux and compares benchmark output with the committed report.
+The [test suite](plugin/test_plugin.py) connects a real MCP client over stdio. [CI](.github/workflows/test.yml) also checks that the generated results match the committed benchmark on Linux.
