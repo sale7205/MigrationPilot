@@ -1,0 +1,13 @@
+{
+  "name": "migration-pilot",
+  "version": "0.1.0",
+  "description": "MigrationPilot local analysis toolkit",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "MigrationPilot",
+    "shortDescription": "Run MigrationPilot analysis locally",
+    "category": "Developer Tools"
+  }
+}

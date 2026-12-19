@@ -1,0 +1,20 @@
+{
+  "name": "migration-pilot-tools",
+  "interface": {
+    "displayName": "MigrationPilot"
+  },
+  "plugins": [
+    {
+      "name": "migration-pilot",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

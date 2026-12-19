@@ -1,0 +1,17 @@
+{
+  "signatures": {
+    "removed": [],
+    "added": [],
+    "changed": {
+      "call": {
+        "before": "delay",
+        "after": "timeout"
+      }
+    }
+  },
+  "exit_codes": [
+    1,
+    0
+  ],
+  "patch": "--- before.py\n+++ after.py\n@@ -1,2 +1,2 @@\n import api as a\n-assert a.call(delay=7)==7  # delay= stays here\n+assert a.call(timeout=7)==7  # delay= stays here\n"
+}
